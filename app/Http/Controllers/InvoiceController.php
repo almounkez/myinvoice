@@ -41,6 +41,31 @@ class InvoiceController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'customer_name' => 'required|string|max:255',
+            'customer_email' => 'required|email|max:255',
+            'customer_mobile' => 'required|string|max:20',
+            'company_name' => 'required|string|max:255',
+            'invoice_number' => 'required|string|max:255',
+            'invoice_date' => 'required|date',
+            'sub_total' => 'required|numeric|min:0',
+            'discount_type' => 'nullable|in:fixed,percentage',
+            'discount_value' => 'required|numeric|min:0',
+            'vat_value' => 'required|numeric|min:0',
+            'shipping' => 'nullable|numeric|min:0',
+            'total_due' => 'required|numeric|min:0',
+            'product_name' => 'required|array|min:1',
+            'product_name.*' => 'required|string|max:255',
+            'unit' => 'required|array',
+            'unit.*' => 'required|in:piece,g,kg',
+            'quantity' => 'required|array',
+            'quantity.*' => 'required|numeric|min:0.01',
+            'unit_price' => 'required|array',
+            'unit_price.*' => 'required|numeric|min:0',
+            'row_sub_total' => 'required|array',
+            'row_sub_total.*' => 'required|numeric|min:0',
+        ]);
+
         $data['customer_name'] = $request->customer_name;
         $data['customer_email'] = $request->customer_email;
         $data['customer_mobile'] = $request->customer_mobile;
@@ -116,7 +141,32 @@ class InvoiceController extends Controller
     public function update(Request $request, $id)
     {
 
-        $invoice = Invoice::whereId($id)->first();
+        $request->validate([
+            'customer_name' => 'required|string|max:255',
+            'customer_email' => 'required|email|max:255',
+            'customer_mobile' => 'required|string|max:20',
+            'company_name' => 'required|string|max:255',
+            'invoice_number' => 'required|string|max:255',
+            'invoice_date' => 'required|date',
+            'sub_total' => 'required|numeric|min:0',
+            'discount_type' => 'nullable|in:fixed,percentage',
+            'discount_value' => 'required|numeric|min:0',
+            'vat_value' => 'required|numeric|min:0',
+            'shipping' => 'nullable|numeric|min:0',
+            'total_due' => 'required|numeric|min:0',
+            'product_name' => 'required|array|min:1',
+            'product_name.*' => 'required|string|max:255',
+            'unit' => 'required|array',
+            'unit.*' => 'required|in:piece,g,kg',
+            'quantity' => 'required|array',
+            'quantity.*' => 'required|numeric|min:0.01',
+            'unit_price' => 'required|array',
+            'unit_price.*' => 'required|numeric|min:0',
+            'row_sub_total' => 'required|array',
+            'row_sub_total.*' => 'required|numeric|min:0',
+        ]);
+
+        $invoice = Invoice::findOrFail($id);
 
         $data['customer_name'] = $request->customer_name;
         $data['customer_email'] = $request->customer_email;
@@ -193,7 +243,7 @@ class InvoiceController extends Controller
 
     public function pdf($id)
     {
-        $invoice = Invoice::whereId($id)->first();
+        $invoice = Invoice::findOrFail($id);
 
         $data['invoice_id']         = $invoice->id;
         $data['invoice_date']       = $invoice->invoice_date;
@@ -238,7 +288,7 @@ class InvoiceController extends Controller
     public function send_to_email($id)
     {
 
-        $invoice = Invoice::whereId($id)->first();
+        $invoice = Invoice::findOrFail($id);
         $this->pdf($id);
 
         Mail::to($invoice->customer_email)->locale(config('app.locale'))->send(new SendInvoice($invoice));

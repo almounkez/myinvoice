@@ -21,6 +21,8 @@ class InvoiceDetails extends Model
             $text = __('Frontend/frontend.gram');
         } elseif ($this->unit == 'kg') {
             $text = __('Frontend/frontend.kilo_gram');
+        } else {
+            $text = $this->unit ?? '';
         }
 
         return $text;
