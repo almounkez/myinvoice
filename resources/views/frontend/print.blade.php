@@ -74,7 +74,7 @@
                             <tr>
                                 <td colspan="3"></td>
                                 <th colspan="2">{{ __('Frontend/frontend.shipping') }}</th>
-                                <td>{{ $invoice->shippint }}</td>
+                                <td>{{ $invoice->shipping }}</td>
                             </tr>
                             <tr>
                                 <td colspan="3"></td>
